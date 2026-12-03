@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>柴柴小警探：安全上網大冒險</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- ===== 1. 歡迎開始畫面 ===== -->
+  <div id="welcome-screen" class="screen welcome-screen active" role="main">
+    <div class="welcome-card">
+      <div class="welcome-mascot" id="welcome-mascot"></div>
+      <div class="welcome-badge-pill" data-zy="低年級網路安全大冒險"></div>
+      <h1 class="welcome-title" data-zy="柴柴小警探：安全上網大冒險"></h1>
+      <p class="welcome-desc" data-zy="歡迎來到小奇的電腦！這裡就像真的網路世界，到處都藏著壞人的陷阱喔。你可以自由點開網站、聊天室和信箱，避開所有危險，就能獲得「網路安全小英雄」金色徽章！"></p>
+
+      <div class="welcome-rules">
+        <div class="rule-chip">
+          <span class="rule-icon">🔍</span>
+          <span data-zy="自由探索真實模擬電腦"></span>
+        </div>
+        <div class="rule-chip">
+          <span class="rule-icon">⚠️</span>
+          <span data-zy="踩到陷阱會立刻遊戲結束"></span>
+        </div>
+        <div class="rule-chip">
+          <span class="rule-icon">🏅</span>
+          <span data-zy="完成四個安全任務拿徽章"></span>
+        </div>
+      </div>
+
+      <div class="welcome-actions">
+        <button id="btn-start-game" class="btn btn-primary btn-xl" type="button">
+          <span>🚀</span>
+          <span data-zy="開始上網冒險！"></span>
+        </button>
+        <button id="btn-welcome-speak" class="btn btn-secondary btn-lg" type="button">
+          <span>🔊</span>
+          <span data-zy="聽柴柴念規則"></span>
+        </button>
+      </div>
+
+      <div class="welcome-toggles">
+        <button class="toggle-chip active" id="welcome-zhuyin-toggle" type="button">
+          <span data-zy="注音顯示：開"></span>
+        </button>
+        <button class="toggle-chip" id="welcome-autoread-toggle" type="button">
+          <span data-zy="自動語音朗讀：關"></span>
+        </button>
+      </div>
+
+      <p class="copyright-note" data-zy="本網站角色、插畫與音效皆為百分百原創繪製，專供國小低年級安全上網教學使用。"></p>
+    </div>
+  </div>
+
+  <!-- ===== 2. 主遊戲畫面：模擬電腦桌面 ===== -->
+  <div id="game-screen" class="screen game-screen" aria-hidden="true">
+    <!-- 頂部：柴柴小警探狀態列 -->
+    <header class="detective-topbar">
+      <div class="topbar-left">
+        <button id="btn-chai-helper" class="chai-pill" type="button" title="聽柴柴小警探提醒">
+          <span class="chai-mini-avatar" id="topbar-chai-avatar"></span>
+          <span class="chai-speech-text" id="chai-live-tip"></span>
+        </button>
+        <button id="btn-speak-tip" class="icon-btn speak-btn" type="button" aria-label="朗讀提示" title="朗讀提示">🔊</button>
+      </div>
+
+      <div class="topbar-missions" id="topbar-missions" role="group" aria-label="安全任務進度">
+        <!-- 由 app.js 動態渲染 4 個徽章進度 -->
+      </div>
+
+      <div class="topbar-controls">
+        <button id="btn-toggle-zhuyin" class="ctrl-btn active" type="button">
+          <span data-zy="注音：開"></span>
+        </button>
+        <button id="btn-toggle-autoread" class="ctrl-btn" type="button">
+          <span data-zy="朗讀：關"></span>
+        </button>
+        <button id="btn-toggle-sound" class="ctrl-btn active" type="button">
+          <span data-zy="音效：開"></span>
+        </button>
+        <button id="btn-restart-top" class="ctrl-btn ctrl-restart" type="button">
+          <span data-zy="重新開始"></span>
+        </button>
+      </div>
+    </header>
+
+    <!-- 中間：模擬桌面環境 -->
+    <main class="desktop-stage" id="desktop-stage">
+      <!-- 桌面圖示區 -->
+      <nav class="desktop-icons" aria-label="電腦桌面圖示">
+        <button class="desktop-icon" data-open-app="browser" type="button">
+          <span class="d-icon-box d-icon-browser">🌐</span>
+          <span class="d-icon-label" data-zy="汪汪瀏覽器"></span>
+        </button>
+
+        <button class="desktop-icon" data-open-app="chat" type="button">
+          <span class="d-icon-box d-icon-chat">💬<span class="unread-badge" id="desktop-chat-badge">1</span></span>
+          <span class="d-icon-label" data-zy="叮咚聊天室"></span>
+        </button>
+
+        <button class="desktop-icon" data-open-app="mail" type="button">
+          <span class="d-icon-box d-icon-mail">✉️<span class="unread-badge" id="desktop-mail-badge">2</span></span>
+          <span class="d-icon-label" data-zy="信鴿信箱"></span>
+        </button>
+
+        <button class="desktop-icon" data-open-app="notebook" type="button">
+          <span class="d-icon-box d-icon-notebook">📋</span>
+          <span class="d-icon-label" data-zy="警探任務本"></span>
+        </button>
+      </nav>
+
+      <!-- 視窗容器 -->
+      <div class="windows-area" id="windows-area">
+        <!-- === 視窗 A：汪汪瀏覽器 === -->
+        <section class="os-window active" id="win-browser" aria-label="汪汪瀏覽器">
+          <div class="window-titlebar titlebar-browser">
+            <div class="window-title">
+              <span>🌐</span>
+              <span data-zy="汪汪瀏覽器"></span>
+            </div>
+            <div class="window-btns">
+              <button class="win-btn win-min" data-minimize="browser" type="button" aria-label="縮小視窗">—</button>
+              <button class="win-btn win-close" data-minimize="browser" type="button" aria-label="關閉視窗">✕</button>
+            </div>
+          </div>
+
+          <!-- 瀏覽器分頁列 -->
+          <div class="browser-tabs" role="tablist">
+            <button class="browser-tab active" data-tab="video" role="tab" type="button">
+              <span>📺</span>
+              <span data-zy="彩虹小影音"></span>
+            </button>
+            <button class="browser-tab" data-tab="game" role="tab" type="button">
+              <span>🎮</span>
+              <span data-zy="星星小遊戲屋"></span>
+            </button>
+            <button class="browser-tab" data-tab="pet" role="tab" type="button">
+              <span>🐾</span>
+              <span data-zy="神奇寵物村"></span>
+            </button>
+          </div>
+
+          <!-- 瀏覽器網址列 -->
+          <div class="browser-addressbar">
+            <div class="url-security-pill safe" id="url-security-pill">
+              <span id="url-security-icon">🔒</span>
+              <span id="url-security-text"></span>
+            </div>
+            <div class="url-input-fake" id="browser-url-display">https://rainbow-tv.edu.tw</div>
+            <button class="mini-speak-btn" id="btn-speak-browser" type="button" title="朗讀這個網頁">🔊</button>
+          </div>
+
+          <!-- 瀏覽器書籤列 -->
+          <div class="browser-bookmarks">
+            <span class="bm-title" data-zy="書籤："></span>
+            <button class="bm-btn bm-safe" data-bookmark="video" type="button">🔒 <span data-zy="彩虹小影音"></span></button>
+            <button class="bm-btn bm-safe" data-bookmark="game" type="button">🔒 <span data-zy="星星小遊戲屋"></span></button>
+            <button class="bm-btn bm-safe" data-bookmark="pet-real" type="button">🔒 <span data-zy="神奇寵物村（正版）"></span></button>
+            <button class="bm-btn bm-trap" data-trap="bookmark_scam" type="button">🎁 <span data-zy="點我免費領鑽石"></span></button>
+          </div>
+
+          <!-- 網頁內容呈現區 -->
+          <div class="browser-viewport" id="browser-viewport">
+            <!-- 由 app.js 動態渲染各分頁網頁 -->
+          </div>
+
+          <!-- 瀏覽器內彈出廣告容器（隨機／延遲跳出假中獎彈窗） -->
+          <div class="popup-overlay hidden" id="browser-scam-popup" role="dialog" aria-modal="false">
+            <div class="scam-popup-card">
+              <button class="scam-popup-close" id="btn-close-scam-popup" type="button" aria-label="關閉廣告">✕</button>
+              <div class="scam-popup-ribbon" data-zy="限時特獎！"></div>
+              <div class="scam-popup-emoji">🎉🎁💎</div>
+              <h3 class="scam-popup-title" data-zy="恭喜你！你是今天第一千位幸運小朋友！"></h3>
+              <p class="scam-popup-desc" data-zy="免費送你九千九百九十九顆閃亮遊戲鑽石，還有最新玩具！只剩十秒鐘，快點下面馬上領取！"></p>
+              <div class="scam-popup-actions">
+                <button class="btn btn-trap-flash" data-trap="popup_prize" type="button">
+                  <span>🎁</span>
+                  <span data-zy="馬上點我領取免費鑽石！"></span>
+                </button>
+                <button class="mini-speak-btn" id="btn-speak-popup" type="button" title="朗讀彈窗內容">🔊</button>
+              </div>
+              <div class="scam-tiny-url">ad-free-win999.badsite.xyz</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- === 視窗 B：叮咚聊天室 === -->
+        <section class="os-window" id="win-chat" aria-label="叮咚聊天室">
+          <div class="window-titlebar titlebar-chat">
+            <div class="window-title">
+              <span>💬</span>
+              <span data-zy="叮咚聊天室"></span>
+            </div>
+            <div class="window-btns">
+              <button class="win-btn win-min" data-minimize="chat" type="button" aria-label="縮小視窗">—</button>
+              <button class="win-btn win-close" data-minimize="chat" type="button" aria-label="關閉視窗">✕</button>
+            </div>
+          </div>
+          <div class="chat-layout" id="chat-body">
+            <!-- 由 app.js 動態渲染聊天聯絡人與對話 -->
+          </div>
+        </section>
+
+        <!-- === 視窗 C：信鴿信箱 === -->
+        <section class="os-window" id="win-mail" aria-label="信鴿信箱">
+          <div class="window-titlebar titlebar-mail">
+            <div class="window-title">
+              <span>✉️</span>
+              <span data-zy="信鴿信箱"></span>
+            </div>
+            <div class="window-btns">
+              <button class="win-btn win-min" data-minimize="mail" type="button" aria-label="縮小視窗">—</button>
+              <button class="win-btn win-close" data-minimize="mail" type="button" aria-label="關閉視窗">✕</button>
+            </div>
+          </div>
+          <div class="mail-layout" id="mail-body">
+            <!-- 由 app.js 動態渲染收件匣與信件內容 -->
+          </div>
+        </section>
+
+        <!-- === 視窗 D：警探任務本 === -->
+        <section class="os-window" id="win-notebook" aria-label="警探任務本">
+          <div class="window-titlebar titlebar-notebook">
+            <div class="window-title">
+              <span>📋</span>
+              <span data-zy="柴柴的警探任務本"></span>
+            </div>
+            <div class="window-btns">
+              <button class="win-btn win-min" data-minimize="notebook" type="button" aria-label="縮小視窗">—</button>
+              <button class="win-btn win-close" data-minimize="notebook" type="button" aria-label="關閉視窗">✕</button>
+            </div>
+          </div>
+          <div class="notebook-body" id="notebook-body">
+            <!-- 由 app.js 動態渲染任務清單與學到的安全秘訣 -->
+          </div>
+        </section>
+      </div>
+
+      <!-- 系統右下角假防毒彈跳警告（陷阱！） -->
+      <div class="fake-antivirus-toast hidden" id="fake-antivirus-toast" role="alert">
+        <div class="fake-av-header">
+          <span>⚠️</span>
+          <span data-zy="緊急系統警告！"></span>
+          <button class="fake-av-close" id="btn-close-fake-av" type="button" aria-label="關掉假警告">✕</button>
+        </div>
+        <div class="fake-av-body">
+          <p data-zy="你的電腦中了八十八個大病毒！再不點這裡，電腦馬上會爆炸喔！"></p>
+          <div class="fake-av-actions">
+            <button class="btn btn-danger-trap" data-trap="fake_antivirus" type="button">
+              <span>🧹</span>
+              <span data-zy="點我立即免費掃毒！"></span>
+            </button>
+            <button class="mini-speak-btn" id="btn-speak-av" type="button" title="朗讀警告">🔊</button>
+          </div>
+          <div class="fake-av-tiny">pop-virus-alert99.xyz · 廣告</div>
+        </div>
+      </div>
+
+      <!-- 安全操作成功小提示 Toast -->
+      <div class="safe-toast hidden" id="safe-toast" role="status">
+        <span class="safe-toast-icon">🌟</span>
+        <span id="safe-toast-text"></span>
+      </div>
+    </main>
+
+    <!-- 底部：模擬電腦工作列 -->
+    <footer class="os-taskbar">
+      <button class="taskbar-start" data-open-app="notebook" type="button">
+        <span>🐶</span>
+        <span data-zy="小奇的電腦"></span>
+      </button>
+      <div class="taskbar-apps">
+        <button class="taskbar-btn active" data-open-app="browser" id="tb-browser" type="button">
+          <span>🌐</span> <span data-zy="汪汪瀏覽器"></span>
+        </button>
+        <button class="taskbar-btn" data-open-app="chat" id="tb-chat" type="button">
+          <span>💬</span> <span data-zy="叮咚聊天室"></span>
+          <span class="tb-badge" id="tb-chat-badge">1</span>
+        </button>
+        <button class="taskbar-btn" data-open-app="mail" id="tb-mail" type="button">
+          <span>✉️</span> <span data-zy="信鴿信箱"></span>
+          <span class="tb-badge" id="tb-mail-badge">2</span>
+        </button>
+        <button class="taskbar-btn" data-open-app="notebook" id="tb-notebook" type="button">
+          <span>📋</span> <span data-zy="警探任務本"></span>
+        </button>
+      </div>
+      <div class="taskbar-tray">
+        <span class="tray-wifi" title="模擬安全練習網路">📶</span>
+        <span class="tray-clock" id="os-clock">10:30</span>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ===== 3. 中招！遊戲結束與後果說明視窗 ===== -->
+  <div id="gameover-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="go-title">
+    <div class="modal-card gameover-card">
+      <div class="go-stamp" data-zy="遊戲結束！你中招了！"></div>
+      <div class="go-visual-row">
+        <div class="go-illustration" id="go-illustration"></div>
+        <div class="go-chai-oops" id="go-chai-oops"></div>
+      </div>
+      <h2 class="go-title" id="go-title"></h2>
+
+      <div class="go-section go-consequence-box">
+        <h3 class="go-sec-head"><span>😱</span> <span data-zy="這在真實世界會發生什麼事？"></span></h3>
+        <ul class="go-list" id="go-consequences-list"></ul>
+      </div>
+
+      <div class="go-section go-tip-box">
+        <h3 class="go-sec-head"><span>🐶</span> <span data-zy="柴柴小警探教你這樣保護自己："></span></h3>
+        <p class="go-tip-text" id="go-tip-text"></p>
+      </div>
+
+      <div class="go-actions">
+        <button id="btn-go-speak" class="btn btn-secondary btn-lg" type="button">
+          <span>🔊</span>
+          <span data-zy="聽柴柴念給我聽"></span>
+        </button>
+        <button id="btn-go-retry" class="btn btn-primary btn-lg" type="button">
+          <span>🔄</span>
+          <span data-zy="我知道了！再挑戰一次"></span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== 4. 過關！網路安全小英雄徽章與獎狀視窗 ===== -->
+  <div id="victory-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="vic-title">
+    <div class="confetti-layer" id="confetti-layer" aria-hidden="true"></div>
+    <div class="modal-card victory-card">
+      <div class="vic-header-art">
+        <div id="vic-chai-art"></div>
+        <div id="vic-badge-art"></div>
+      </div>
+      <h2 class="vic-title" id="vic-title" data-zy="太棒了！你成為「網路安全小英雄」！"></h2>
+      <p class="vic-sub" data-zy="你成功避開了網路上的陷阱，完成所有安全上網任務，真是太聰明又勇敢！"></p>
+
+      <!-- 可列印專屬獎狀 -->
+      <div class="certificate-box" id="certificate-box">
+        <div class="cert-border">
+          <div class="cert-ribbon" data-zy="網路安全小英雄獎狀"></div>
+          <div class="cert-name-row">
+            <span data-zy="頒發給超棒的小朋友："></span>
+            <input id="hero-name-input" class="hero-name-input" type="text" maxlength="10" value="安全小勇士" aria-label="輸入小朋友名字">
+          </div>
+          <p class="cert-body" data-zy="在「柴柴小警探：安全上網大冒險」中，成功辨識假中獎、陌生人陷阱、假下載廣告與釣魚網站，特頒此狀與金色徽章，以資鼓勵！"></p>
+          <div class="cert-badges-row">
+            <span>📺 <span data-zy="影音達人"></span></span>
+            <span>🎮 <span data-zy="遊戲衛士"></span></span>
+            <span>💬 <span data-zy="聊天高手"></span></span>
+            <span>🔒 <span data-zy="帳密守護"></span></span>
+          </div>
+          <div class="cert-footer">
+            <span data-zy="柴柴小警探 認證"></span> · <span id="cert-date"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="vic-actions">
+        <button id="btn-vic-speak" class="btn btn-secondary" type="button">
+          <span>🔊</span> <span data-zy="聽柴柴恭喜我"></span>
+        </button>
+        <button id="btn-vic-print" class="btn btn-gold" type="button">
+          <span>🖨️</span> <span data-zy="列印我的獎狀"></span>
+        </button>
+        <button id="btn-vic-continue" class="btn btn-outline" type="button">
+          <span>🔍</span> <span data-zy="繼續探索電腦"></span>
+        </button>
+        <button id="btn-vic-replay" class="btn btn-primary" type="button">
+          <span>🔄</span> <span data-zy="再玩一次"></span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 載入原創模組（無需建置工具，支援 GitHub Pages 與本機直接開啟） -->
+  <script src="zhuyin.js"></script>
+  <script src="audio.js"></script>
+  <script src="illustrations.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
