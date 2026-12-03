@@ -828,7 +828,12 @@
     '西': 'ㄒㄧ', '稱': 'ㄔㄥ', '赴': 'ㄈㄨˋ', '函': 'ㄏㄢˊ', '否': 'ㄈㄡˇ',
     '稍': 'ㄕㄠ', '橫': 'ㄏㄥˊ', '幅': 'ㄈㄨˊ', '贈': 'ㄗㄥˋ', '贊': 'ㄗㄢˋ',
     '借': 'ㄐㄧㄝˋ', '購': 'ㄍㄡˋ', '另': 'ㄌㄧㄥˋ', '係': 'ㄒㄧˋ', '嘛': 'ㄇㄚ˙',
-    '魔': 'ㄇㄛˊ', '委': 'ㄨㄟˇ', '觸': 'ㄔㄨˋ', '竟': 'ㄐㄧㄥˋ', '初': 'ㄔㄨ'
+    '魔': 'ㄇㄛˊ', '委': 'ㄨㄟˇ', '觸': 'ㄔㄨˋ', '竟': 'ㄐㄧㄥˋ', '初': 'ㄔㄨ',
+    '介': 'ㄐㄧㄝˋ', '干': 'ㄍㄢ', '擾': 'ㄖㄠˇ', '捷': 'ㄐㄧㄝˊ', '徑': 'ㄐㄧㄥˋ',
+    '疑': 'ㄧˊ', '訪': 'ㄈㄤˇ', '損': 'ㄙㄨㄣˇ', '執': 'ㄓˊ', '饋': 'ㄎㄨㄟˋ',
+    '磨': 'ㄇㄛˊ', '砂': 'ㄕㄚ', '喇': 'ㄌㄚˇ', '叭': 'ㄅㄚ', '忽': 'ㄏㄨ',
+    '略': 'ㄌㄩㄝˋ', '仍': 'ㄖㄥˊ', '串': 'ㄔㄨㄢˋ', '畢': 'ㄅㄧˋ', '搜': 'ㄙㄡ',
+    '逼': 'ㄅㄧ', '梗': 'ㄍㄥˇ', '於': 'ㄩˊ', '威': 'ㄨㄟ', '脅': 'ㄒㄧㄝˊ'
   };
 
   // 依長度由長到短排序的詞彙清單
@@ -850,7 +855,44 @@
   }
 
   /**
-   * 將純文字轉成含 <ruby> 注音的 HTML 字串
+   * 將單字與注音轉成「右側直式注音」HTML（標準台灣教科書排版，全瀏覽器相容）
+   * 輕聲「˙」置於注音正上方；二三四聲「ˊˇˋ」置於注音右側
+   */
+  function formatRightZhuyin(ch, zy) {
+    if (!zy) return escapeHtml(ch);
+    var isLight = zy.indexOf('˙') !== -1;
+    var toneMatch = zy.match(/[ˊˇˋ]/);
+    var tone = toneMatch ? toneMatch[0] : '';
+    var symbols = zy.replace(/[ˊˇˋ˙]/g, '');
+
+    var stackHtml = '';
+    for (var s = 0; s < symbols.length; s++) {
+      stackHtml += '<span class="zy-s">' + symbols[s] + '</span>';
+    }
+
+    var bpmfInner = '';
+    if (isLight) {
+      bpmfInner =
+        '<span class="zy-col">' +
+          '<span class="zy-light">˙</span>' +
+          '<span class="zy-stack">' + stackHtml + '</span>' +
+        '</span>';
+    } else {
+      bpmfInner =
+        '<span class="zy-stack">' + stackHtml + '</span>' +
+        (tone ? '<span class="zy-tone">' + tone + '</span>' : '');
+    }
+
+    return (
+      '<span class="zy-char">' +
+        '<span class="zy-han">' + ch + '</span>' +
+        '<span class="zy-bpmf" aria-hidden="true">' + bpmfInner + '</span>' +
+      '</span>'
+    );
+  }
+
+  /**
+   * 將純文字轉成含「右側直式注音」的 HTML 字串
    */
   function render(text) {
     if (!text) return '';
@@ -870,7 +912,7 @@
               var ch = key[k];
               var zy = readings[k] || CHAR_MAP[ch];
               if (zy) {
-                out.push('<ruby>' + ch + '<rt>' + zy + '</rt></ruby>');
+                out.push(formatRightZhuyin(ch, zy));
               } else {
                 out.push(escapeHtml(ch));
               }
@@ -885,7 +927,7 @@
       if (!matched) {
         var c = str[i];
         if (isCJK(c) && CHAR_MAP[c]) {
-          out.push('<ruby>' + c + '<rt>' + CHAR_MAP[c] + '</rt></ruby>');
+          out.push(formatRightZhuyin(c, CHAR_MAP[c]));
         } else {
           out.push(escapeHtml(c));
         }
